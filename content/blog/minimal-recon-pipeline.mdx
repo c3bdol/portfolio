@@ -1,0 +1,42 @@
+---
+title: "A Minimal Recon Pipeline That Earns Its Keep"
+slug: "minimal-recon-pipeline"
+description: "Why a small, maintained recon pipeline beats a giant unwatched one — assembling passive sources, diffing, and only then fuzzing."
+category: "Tooling"
+publishedAt: "2026-10-28"
+readingTime: 4
+published: true
+tags: [Recon, Nuclei, Automation]
+---
+
+Recon pipelines tend to grow until nobody understands what they do. The pipeline
+that actually helps on engagements is the one small enough to maintain and
+explicit enough to trust.
+
+## Three stages, in order
+
+1. **Passive collection.** Certificate transparency, historical DNS, public
+   archives. Cheap, quiet, and a surprisingly complete picture of an
+   organization's forgotten edge.
+2. **Diff against yesterday.** The value is not the snapshot — it is the *change*.
+   New subdomains, new certificates, new endpoints. A plain text diff in a
+   scheduled job beats most dashboards.
+
+   ```bash
+   # stage 2 in one line: today's passive set minus yesterday's
+   comm -13 /var/lib/recon/hosts.yesterday /var/lib/recon/hosts.today
+   ```
+
+3. **Active verification, gated.** Only after something changes: resolve it,
+   screenshot it, probe it with a small, curated template set. Templates live in
+   version control next to the pipeline, reviewed like code.
+
+## What to resist
+
+- **Crawling everything** — the noise floor rises faster than the signal.
+- **Cron jobs nobody reads.** An alert that always fires is a log line.
+- **Storing results without context.** A subdomain list without dates and
+  sources cannot be triaged later.
+
+The measure of a pipeline is not how much it collects; it is how quickly a
+person can decide whether the newest difference matters.

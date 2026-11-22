@@ -1,0 +1,40 @@
+{
+  "name": "hallownest-beyond-the-mask",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ABDOL — a living, explorable Hollow Knight-inspired portfolio. Unofficial fan work; all art, audio and text original.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "obfuscate": "node scripts/obfuscate.mjs",
+    "build:deploy": "next build && node scripts/obfuscate.mjs",
+    "generate:audio": "node scripts/generate-audio.mjs"
+  },
+  "dependencies": {
+    "github-slugger": "^2.0.0",
+    "gray-matter": "^4.0.3",
+    "gsap": "^3.15.1",
+    "howler": "^2.2.4",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "rehype-highlight": "^7.0.2",
+    "rehype-slug": "^6.0.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/howler": "^2.2.12",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "javascript-obfuscator": "^5.10.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

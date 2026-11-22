@@ -1,0 +1,67 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 2428 >>
+stream
+q
+BT /F2 22 Tf 0 g 1 0 0 1 54 788 Tm (ABDOL) Tj ET
+BT /F1 11.5 Tf 0.25 g 1 0 0 1 54 762 Tm (Junior Penetration Tester - Web & API Security) Tj ET
+BT /F1 10 Tf 0.15 g 1 0 0 1 54 729 Tm (I explore web application and API security through hands-on penetration testing, vulnerability) Tj ET
+BT /F1 10 Tf 0.15 g 1 0 0 1 54 715 Tm (research, and technical investigations.) Tj ET
+0.55 0.53 0.5 RG 0.8 w 54 687 m 541 687 l S
+BT /F2 12.5 Tf 0 g 1 0 0 1 54 673 Tm (TECHNICAL SKILLS) Tj ET
+BT /F2 10.5 Tf 0.1 g 1 0 0 1 58 650 Tm (Web Security) Tj ET
+BT /F1 9.5 Tf 0.2 g 1 0 0 1 68 630 Tm (Burp Suite, manual testing, OWASP Top 10, reconnaissance) Tj ET
+BT /F2 10.5 Tf 0.1 g 1 0 0 1 58 607 Tm (API Security) Tj ET
+BT /F1 9.5 Tf 0.2 g 1 0 0 1 68 588 Tm (authentication testing, authorization testing \(BOLA/IDOR\), API misconfiguration) Tj ET
+BT /F2 10.5 Tf 0.1 g 1 0 0 1 58 564 Tm (Mobile Security) Tj ET
+BT /F1 9.5 Tf 0.2 g 1 0 0 1 68 545 Tm (Android security testing, mobile application analysis) Tj ET
+BT /F2 10.5 Tf 0.1 g 1 0 0 1 58 522 Tm (DFIR) Tj ET
+BT /F1 9.5 Tf 0.2 g 1 0 0 1 68 502 Tm (memory analysis, Volatility, artifact correlation, timeline generation) Tj ET
+BT /F2 10.5 Tf 0.1 g 1 0 0 1 58 479 Tm (Programming) Tj ET
+BT /F1 9.5 Tf 0.2 g 1 0 0 1 68 459 Tm (Python, Bash, TypeScript) Tj ET
+0.55 0.53 0.5 RG 0.8 w 54 429 m 541 429 l S
+BT /F2 12.5 Tf 0 g 1 0 0 1 54 415 Tm (PROJECTS) Tj ET
+BT /F2 10.5 Tf 0.1 g 1 0 0 1 58 392 Tm (ForensIQ - DFIR graduation project) Tj ET
+BT /F1 9.5 Tf 0.2 g 1 0 0 1 68 372 Tm (A guided investigation workflow: memory analysis, artifact extraction and correlation, and incident) Tj ET
+BT /F1 9.5 Tf 0.2 g 1 0 0 1 68 360 Tm (timeline reconstruction. Implementation status is reported honestly on the project page.) Tj ET
+0.55 0.53 0.5 RG 0.8 w 54 329 m 541 329 l S
+BT /F2 12.5 Tf 0 g 1 0 0 1 54 315 Tm (CERTIFICATIONS & EXPERIENCE) Tj ET
+BT /F1 9.5 Tf 0.2 g 1 0 0 1 68 292 Tm (Listed here once earned. Nothing on this CV is fabricated; placeholders are kept visible until real) Tj ET
+BT /F1 9.5 Tf 0.2 g 1 0 0 1 68 279 Tm (items exist.) Tj ET
+0.55 0.53 0.5 RG 0.8 w 54 248 m 541 248 l S
+BT /F2 12.5 Tf 0 g 1 0 0 1 54 234 Tm (CONTACT) Tj ET
+BT /F1 9.5 Tf 0.2 g 1 0 0 1 68 211 Tm (Email, GitHub and LinkedIn: published on the portfolio contact page \(placeholders until the real) Tj ET
+BT /F1 9.5 Tf 0.2 g 1 0 0 1 68 198 Tm (addresses go live\).) Tj ET
+0.55 0.53 0.5 RG 0.8 w 54 168 m 541 168 l S
+Q
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000002731 00000 n 
+0000002801 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2876
+%%EOF

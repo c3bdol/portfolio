@@ -1,0 +1,43 @@
+---
+title: "Repeater Discipline: Hunting Broken Access Control by Hand"
+slug: "burp-repeater-discipline"
+description: "Scanners miss access-control flaws because they cannot know who should see what. Notes on a disciplined manual workflow for Burp Repeater."
+category: "Web Security"
+publishedAt: "2026-11-05"
+readingTime: 5
+published: true
+tags: [Burp Suite, Access Control, Methodology]
+---
+
+Automated scanners struggle with broken access control for a structural reason:
+they cannot know who *should* be able to see what. The map of intended access
+lives in the application's design, not in its responses. That makes manual
+testing — disciplined, boring, repeatable manual testing — the main instrument.
+
+## The workflow
+
+1. **Build the actor list first.** Define the roles you can actually create on
+   the engagement: unauthenticated, free user, paid user, org admin. More roles
+   means more comparisons, not more noise.
+2. **Capture the interesting decisions.** Endpoints that read or mutate state
+   belong on the list. Everything decorative can wait.
+3. **Run the comparison matrix.** For each request: replay it as every other
+   actor. Four actors, one endpoint, four replays. Where behavior differs from
+   the design, write it down.
+4. **Escalate deliberately.** A read leak may chain into a write, an export, or
+   an ID that unlocks a second-level object. Access control findings compound.
+
+## Repeater habits that matter
+
+- Keep one tab per actor per endpoint, labeled. Confusion here produces false
+  positives later.
+- Change one thing at a time — token *or* path parameter, never both.
+- Watch response *headers* as closely as bodies: cache directives and
+  `Location` headers leak authorization behavior.
+
+## Report the boundary, not just the bug
+
+The most useful access-control reports describe the boundary that is missing
+("state-changing actions are not re-authorized per object"), not only the single
+endpoint that fell. Boundaries survive refactors; one broken route gets patched
+and forgotten.

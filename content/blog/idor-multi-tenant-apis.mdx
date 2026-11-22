@@ -1,0 +1,54 @@
+---
+title: "IDOR in Multi-Tenant APIs: A Field Checklist"
+slug: "idor-multi-tenant-apis"
+description: "Object-level authorization fails quietly. A practical checklist for finding and proving IDOR in multi-tenant APIs during engagements."
+category: "API Security"
+publishedAt: "2026-11-12"
+readingTime: 6
+published: true
+tags: [IDOR, BOLA, API Security, OWASP]
+---
+
+Object-level authorization failures rarely announce themselves. The endpoint returns
+`200 OK`, the response body looks ordinary, and nothing in the logs screams — which
+is exactly why Insecure Direct Object Reference (listed by the API Top 10 as BOLA)
+stays one of the highest-yield findings in real engagements.
+
+## The core question
+
+Every endpoint that touches an object by identifier must answer one question on
+**every** request: *does this caller own or may this caller access this object?*
+
+Not on the first request. Not when the session looks trusted. Every request.
+
+## Field checklist
+
+- **Enumerate identifier shapes.** Sequential integers, UUIDs, slugs, compound
+  paths (`/orgs/{org}/projects/{project}`). UUIDs are not authorization — they
+  only raise the entropy of guessing, and leaked references defeat that.
+- **Collect references from every response.** History, exports, webhooks,
+  notification payloads. The best test identifiers come from the API's own
+  responses, never from imagination.
+- **Swap tenant context.** Two accounts, two tenants. Replay the same request
+  with account A's token against account B's objects, then flip the token and
+  flip the path. Both directions matter — some APIs authorize the path and trust
+  the token (or the reverse).
+- **Test the edges of the object graph.** Nested resources inherit access
+  decisions from parents that are often checked separately. `/org/{a}/report/{x}`
+  may validate `a` and validate `x` but never connect them.
+- **Check non-GET verbs.** Write paths (PATCH, DELETE, PUT) are frequently
+  authorized less rigorously than read paths.
+
+## Proving impact
+
+A good report pairs the request/response pair with a concrete harm story:
+which data class leaked, which mutating action was possible, and what the
+attacker needed (one low-privilege account). The demo is the impact — the
+technique alone is not.
+
+## Fixing it properly
+
+The fix is centralized object-level authorization — a policy layer that
+resolves the identifier to an object and checks ownership/collection membership
+before the handler runs. Scoping database queries to the tenant is defense in
+depth, not the primary control.
