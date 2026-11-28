@@ -33,10 +33,10 @@ jobs:
       - name: Build, export and obfuscate
         run: npm run build:deploy
         env:
-          # project pages are served under https://<owner>.github.io/<repo>/
-          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
-          # bundle only runs on the Pages origin; local builds are unlocked
-          OBFUSCATE_DOMAIN_LOCK: ${{ github.event.repository.owner.name }}.github.io
+          # Custom domain (abdol.space) is served at root /
+          NEXT_PUBLIC_BASE_PATH: ""
+          # Allow both custom domain and GitHub Pages origin
+          OBFUSCATE_DOMAIN_LOCK: abdol.space,www.abdol.space,${{ github.event.repository.owner.name }}.github.io
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
