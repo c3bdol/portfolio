@@ -4,7 +4,6 @@ import React, {
   createContext, useCallback, useContext, useEffect, useRef, useState,
 } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import gsap from "gsap";
 import { REGION_BY_SLUG } from "@/data/regions";
 import { useReducedMotion } from "@/lib/hooks";
 
@@ -15,6 +14,11 @@ interface TravelCtx {
   traveling: boolean;
 }
 
+const ROUTE_LABELS: Record<string, string> = {
+  blog: "Journal",
+  projects: "Projects",
+};
+
 const Ctx = createContext<TravelCtx | null>(null);
 export function useTravel(): TravelCtx {
   const v = useContext(Ctx);
@@ -22,153 +26,170 @@ export function useTravel(): TravelCtx {
   return v;
 }
 
+interface VeilState {
+  phase: "idle" | "mount" | "entering" | "leaving";
+  title: string;
+  deep: string;
+  accent: string;
+}
+
 /**
- * Cinematic region transition (adapted from the ABDOL symbiote design): an
- * organic blob expands from the interaction point, covers the screen in the
- * destination region's palette, the route changes behind it, then the blob
- * retracts. Fails safe: reduced motion → immediate navigation; a stuck route
- * → forced push + reveal; Back/Forward always trigger a reveal.
+ * Lightweight, GPU-composited Hallownest region transition:
+ * A tinted Void veil + region crest sigil fades in via opacity/transform only
+ * while Next.js switches routes in parallel, then lifts cleanly as the new
+ * region settles. Zero layout thrash, zero oversized rasterized layers.
  */
 export function TransitionProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [traveling, setTraveling] = useState(false);
-  const blobRef = useRef<HTMLDivElement | null>(null);
-  const busyRef = useRef(false);
-  const coveredRef = useRef(false);
-  // §13: the latest requested destination always wins — mid-transition clicks
-  // update this ref and the pending push picks it up when the cover completes
-  const pendingHrefRef = useRef<string>("");
-  const pointerRef = useRef({ x: 0, y: 0 });
   const reduced = useReducedMotion();
 
-  // remember where the user last interacted — blobs grow from there
-  useEffect(() => {
-    const onDown = (e: PointerEvent) => { pointerRef.current = { x: e.clientX, y: e.clientY }; };
-    window.addEventListener("pointerdown", onDown, { passive: true });
-    return () => window.removeEventListener("pointerdown", onDown);
+  const [veil, setVeil] = useState<VeilState>({
+    phase: "idle",
+    title: "",
+    deep: "#0b0e12",
+    accent: "#8a93a6",
+  });
+
+  const busyRef = useRef(false);
+  const timerRef = useRef<number | null>(null);
+  const failsafeRef = useRef<number | null>(null);
+
+  const clearTimers = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    if (failsafeRef.current !== null) {
+      window.clearTimeout(failsafeRef.current);
+      failsafeRef.current = null;
+    }
   }, []);
 
   const reveal = useCallback(() => {
-    const blob = blobRef.current;
-    if (!blob || !coveredRef.current) {
+    clearTimers();
+    setVeil((prev) => (prev.phase === "idle" ? prev : { ...prev, phase: "leaving" }));
+    timerRef.current = window.setTimeout(() => {
       busyRef.current = false;
-      setTraveling(false);
-      return;
-    }
-      try {
-        gsap.to(blob, {
-          scale: 0,
-          rotate: "-=12",
-          duration: 0.32,
-          ease: "power2.out",
-          force3D: true,
-          onComplete: () => {
-            coveredRef.current = false;
-            busyRef.current = false;
-            setTraveling(false);
-          },
-        });
-      } catch {
-      gsap.set(blob, { scale: 0 });
-      coveredRef.current = false;
-      busyRef.current = false;
-      setTraveling(false);
-    }
-  }, []);
+      setVeil((prev) => ({ ...prev, phase: "idle" }));
+    }, 260);
+  }, [clearTimers]);
 
   const travel = useCallback(
-    (href: string, opts?: { sfx?: TravelSfx; origin?: { x: number; y: number } }) => {
+    (href: string) => {
       if (typeof window === "undefined") return;
-      if (busyRef.current || coveredRef.current) {
-        // §13: a click during a running transition replaces the pending
-        // destination — the cover completion pushes the LATEST one
-        pendingHrefRef.current = href;
+
+      const cleanHref = href.split(/[?#]/)[0] || "/";
+      const cleanPath = (pathname || "/").replace(/\/$/, "") || "/";
+      const targetPath = cleanHref.replace(/\/$/, "") || "/";
+
+      if (targetPath === cleanPath) {
+        router.push(href);
         return;
       }
-      pendingHrefRef.current = href;
 
-      const slug = href.replace(/^\//, "").split(/[?#]/)[0] || "dirtmouth";
+      if (reduced) {
+        router.push(href);
+        return;
+      }
+
+      const slug = targetPath.replace(/^\//, "").split("/")[0] || "dirtmouth";
       const region = REGION_BY_SLUG[slug];
+      const title = region?.name ?? ROUTE_LABELS[slug] ?? "Hallownest";
+      const deep = region?.palette.deep ?? "#0b0e12";
+      const accent = region?.palette.accent ?? "#c9a86a";
 
-      if (reduced || !blobRef.current) {
-        router.push(href);
-        return;
-      }
-
+      clearTimers();
       busyRef.current = true;
-      setTraveling(true);
+      setVeil({ phase: "mount", title, deep, accent });
+      requestAnimationFrame(() => {
+        setVeil((prev) => (prev.phase === "mount" ? { ...prev, phase: "entering" } : prev));
+      });
 
-      let covered = false;
-      try {
-        const x = opts?.origin?.x ?? pointerRef.current.x ?? window.innerWidth / 2;
-        const y = opts?.origin?.y ?? pointerRef.current.y ?? window.innerHeight / 2;
-        const blob = blobRef.current;
-        // tint the blob with the destination region's palette
-        const deep = region?.palette.deep ?? "#0b0e12";
-        blob.style.background = `radial-gradient(circle at 50% 38%, ${deep} 0%, #07090d 55%, #030406 100%)`;
+      // Navigate immediately in parallel so prefetched/new chunks swap without delay
+      router.push(href);
 
-        // Navigate in parallel with the cover animation so route chunks fetch immediately
-        router.push(href);
-
-        gsap.set(blob, { x, y, rotate: 0, scale: 0, force3D: true });
-        coveredRef.current = true;
-        covered = true;
-        gsap.to(blob, {
-          scale: 2.6,
-          rotate: 8,
-          duration: 0.26,
-          ease: "power2.in",
-          force3D: true,
-        });
-      } catch {
-        // animation failed — navigate immediately and clear state
-        if (covered) {
-          gsap.set(blobRef.current, { scale: 0 });
-          coveredRef.current = false;
-        }
-        busyRef.current = false;
-        setTraveling(false);
-        router.push(href);
-        return;
-      }
-
-      // failsafe: if the route never changes, force reveal
-      window.setTimeout(() => {
-        if (busyRef.current) {
-          reveal();
-        }
-      }, 1500);
+      // Failsafe in case pathname doesn't change (e.g. aborted or same route)
+      failsafeRef.current = window.setTimeout(() => {
+        if (busyRef.current) reveal();
+      }, 1100);
     },
-    [router, reduced, reveal]
+    [pathname, router, reduced, clearTimers, reveal]
   );
 
-  // reveal whenever the pathname changes while covered (also covers Back/Forward)
+  // Lift the veil as soon as the destination route mounts
   useEffect(() => {
-    if (coveredRef.current) {
-      const t = window.setTimeout(reveal, 30);
-      return () => window.clearTimeout(t);
-    }
+    if (!busyRef.current) return;
+    const t = window.setTimeout(reveal, 90);
+    return () => window.clearTimeout(t);
   }, [pathname, reveal]);
 
+  useEffect(() => clearTimers, [clearTimers]);
+
+  const visible = veil.phase !== "idle";
+  const active = veil.phase === "entering";
+
   return (
-    <Ctx.Provider value={{ travel, traveling }}>
+    <Ctx.Provider value={{ travel, traveling: visible }}>
       {children}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[100]">
+      {visible && (
         <div
-          ref={blobRef}
-          className="absolute top-0 left-0 will-change-transform"
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[100] grid place-items-center"
           style={{
-            width: "170vmax",
-            height: "170vmax",
-            marginLeft: "-85vmax",
-            marginTop: "-85vmax",
-            borderRadius: "44% 56% 58% 42% / 46% 42% 58% 54%",
-            background: "radial-gradient(circle at 50% 38%, #0b0e12 0%, #07090d 55%, #030406 100%)",
-            transform: "scale(0)",
+            opacity: active ? 1 : 0,
+            transition: active
+              ? "opacity 170ms cubic-bezier(0.22, 1, 0.36, 1)"
+              : "opacity 250ms cubic-bezier(0.4, 0, 0.2, 1)",
+            background: `radial-gradient(ellipse at 50% 45%, ${veil.deep}f2 0%, #06080cf7 78%)`,
+            willChange: "opacity",
           }}
-        />
-      </div>
+        >
+          <div
+            className="flex flex-col items-center gap-3 select-none"
+            style={{
+              opacity: active ? 1 : 0,
+              transform: active ? "translate3d(0, 0, 0) scale(1)" : "translate3d(0, -6px, 0) scale(0.96)",
+              transition: "opacity 200ms ease-out, transform 240ms cubic-bezier(0.22, 1, 0.36, 1)",
+              willChange: "transform, opacity",
+            }}
+          >
+            {/* Hallownest diamond crest sigil */}
+            <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path
+                d="M24 4L36 24L24 44L12 24Z"
+                stroke={veil.accent}
+                strokeWidth="1.4"
+                strokeOpacity="0.85"
+              />
+              <path
+                d="M24 12L30.5 24L24 36L17.5 24Z"
+                stroke="#e8e4d8"
+                strokeWidth="1"
+                strokeOpacity="0.5"
+              />
+              <circle cx="24" cy="24" r="2.2" fill={veil.accent} />
+            </svg>
+
+            <div className="flex items-center gap-3">
+              <span
+                className="block h-px w-8"
+                style={{ background: `linear-gradient(90deg, transparent, ${veil.accent})` }}
+              />
+              <span
+                className="font-display text-sm tracking-[0.26em] uppercase"
+                style={{ color: "#e8e4d8" }}
+              >
+                {veil.title}
+              </span>
+              <span
+                className="block h-px w-8"
+                style={{ background: `linear-gradient(90deg, ${veil.accent}, transparent)` }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </Ctx.Provider>
   );
 }
