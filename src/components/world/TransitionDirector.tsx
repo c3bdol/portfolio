@@ -56,19 +56,20 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
       setTraveling(false);
       return;
     }
-    try {
-      gsap.to(blob, {
-        scale: 0,
-        rotate: "-=18",
-        duration: 0.6,
-        ease: "power3.out",
-        onComplete: () => {
-          coveredRef.current = false;
-          busyRef.current = false;
-          setTraveling(false);
-        },
-      });
-    } catch {
+      try {
+        gsap.to(blob, {
+          scale: 0,
+          rotate: "-=12",
+          duration: 0.32,
+          ease: "power2.out",
+          force3D: true,
+          onComplete: () => {
+            coveredRef.current = false;
+            busyRef.current = false;
+            setTraveling(false);
+          },
+        });
+      } catch {
       gsap.set(blob, { scale: 0 });
       coveredRef.current = false;
       busyRef.current = false;
@@ -105,21 +106,20 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
         const blob = blobRef.current;
         // tint the blob with the destination region's palette
         const deep = region?.palette.deep ?? "#0b0e12";
-        const accent = region?.palette.accent ?? "#8a93a6";
         blob.style.background = `radial-gradient(circle at 50% 38%, ${deep} 0%, #07090d 55%, #030406 100%)`;
-        blob.style.boxShadow = `inset 0 0 140px ${accent}22, 0 0 80px rgba(0,0,0,0.92)`;
 
-        gsap.set(blob, { x, y, rotate: 0, scale: 0 });
+        // Navigate in parallel with the cover animation so route chunks fetch immediately
+        router.push(href);
+
+        gsap.set(blob, { x, y, rotate: 0, scale: 0, force3D: true });
         coveredRef.current = true;
         covered = true;
         gsap.to(blob, {
-          scale: 3,
-          rotate: 12,
-          duration: 0.55,
-          ease: "power3.in",
-          onComplete: () => {
-            router.push(pendingHrefRef.current);
-          },
+          scale: 2.6,
+          rotate: 8,
+          duration: 0.26,
+          ease: "power2.in",
+          force3D: true,
         });
       } catch {
         // animation failed — navigate immediately and clear state
@@ -133,21 +133,20 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
         return;
       }
 
-      // failsafe: if the route never changes, force navigation and reveal
+      // failsafe: if the route never changes, force reveal
       window.setTimeout(() => {
         if (busyRef.current) {
-          router.push(pendingHrefRef.current);
-          window.setTimeout(reveal, 350);
+          reveal();
         }
-      }, 2400);
+      }, 1500);
     },
-    [router, reduced]
+    [router, reduced, reveal]
   );
 
   // reveal whenever the pathname changes while covered (also covers Back/Forward)
   useEffect(() => {
     if (coveredRef.current) {
-      const t = window.setTimeout(reveal, 90);
+      const t = window.setTimeout(reveal, 30);
       return () => window.clearTimeout(t);
     }
   }, [pathname, reveal]);

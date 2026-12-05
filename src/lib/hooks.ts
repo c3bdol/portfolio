@@ -33,30 +33,25 @@ export function usePointerNorm(enabled: boolean) {
     if (!enabled) return;
     let raf = 0;
     let latest: { x: number; y: number } | null = null;
+    const flush = () => {
+      raf = 0;
+      if (!latest) return;
+      ref.current = latest;
+      document.documentElement.style.setProperty("--px", String(ref.current.x));
+      document.documentElement.style.setProperty("--py", String(ref.current.y));
+      latest = null;
+    };
     const onMove = (e: PointerEvent) => {
       latest = {
         x: (e.clientX / window.innerWidth) * 2 - 1,
         y: (e.clientY / window.innerHeight) * 2 - 1,
       };
-    };
-    const tick = () => {
-      if (latest) {
-        ref.current = latest;
-        document.documentElement.style.setProperty(
-          "--px", String(ref.current.x)
-        );
-        document.documentElement.style.setProperty(
-          "--py", String(ref.current.y)
-        );
-        latest = null;
-      }
-      raf = requestAnimationFrame(tick);
+      if (!raf) raf = requestAnimationFrame(flush);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
-    raf = requestAnimationFrame(tick);
     return () => {
       window.removeEventListener("pointermove", onMove);
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
       document.documentElement.style.setProperty("--px", "0");
       document.documentElement.style.setProperty("--py", "0");
     };

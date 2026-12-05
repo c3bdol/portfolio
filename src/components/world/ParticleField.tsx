@@ -33,6 +33,26 @@ export default function ParticleField({ emitters }: { emitters: EmitterConfig[] 
 
     let w = 0, h = 0, dpr = 1;
     const particles: P[] = [];
+    const glowSprites = new Map<string, HTMLCanvasElement>();
+
+    const getGlowSprite = (color: string) => {
+      let sprite = glowSprites.get(color);
+      if (sprite) return sprite;
+      const r = 32;
+      sprite = document.createElement("canvas");
+      sprite.width = r * 2;
+      sprite.height = r * 2;
+      const sctx = sprite.getContext("2d");
+      if (sctx) {
+        const g = sctx.createRadialGradient(r, r, 0, r, r, r);
+        g.addColorStop(0, color);
+        g.addColorStop(1, "transparent");
+        sctx.fillStyle = g;
+        sctx.fillRect(0, 0, r * 2, r * 2);
+      }
+      glowSprites.set(color, sprite);
+      return sprite;
+    };
 
     const spawn = (e: EmitterConfig, p: P, initial: boolean) => {
       const area = e.area ?? { x: 0, y: 0, w: 1, h: 1 };
@@ -53,7 +73,7 @@ export default function ParticleField({ emitters }: { emitters: EmitterConfig[] 
     };
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = w * dpr;
@@ -111,13 +131,8 @@ export default function ParticleField({ emitters }: { emitters: EmitterConfig[] 
             break;
           }
           case "glow": {
-            const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2.4);
-            g.addColorStop(0, p.color);
-            g.addColorStop(1, "transparent");
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size * 2.4, 0, Math.PI * 2);
-            ctx.fill();
+            const rad = p.size * 2.4;
+            ctx.drawImage(getGlowSprite(p.color), p.x - rad, p.y - rad, rad * 2, rad * 2);
             break;
           }
           case "shard": {

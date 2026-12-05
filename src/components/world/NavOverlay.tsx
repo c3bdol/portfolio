@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { REGIONS } from "@/data/regions";
 import { useTravel, type TravelSfx } from "@/components/world/TransitionDirector";
 import { useAudio } from "@/lib/audio/AudioProvider";
@@ -77,10 +77,18 @@ export default function NavOverlay({ currentSlug }: { currentSlug: string }) {
   const [activeHref, setActiveHref] = useState<string>("/");
   const [proHint, setProHint] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
   const { travel } = useTravel();
   const { playNavigationClick } = useAudio();
 
   useEffect(() => { recordRegionVisit(currentSlug); }, [currentSlug]);
+
+  // Prefetch main destinations so route transitions are instant
+  useEffect(() => {
+    for (const d of DESTS) {
+      if (d.href !== "/ancient-basin") router.prefetch(d.href);
+    }
+  }, [router]);
 
   const go = (slug: string, sfx?: TravelSfx) => {
     setView("none");

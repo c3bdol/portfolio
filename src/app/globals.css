@@ -117,8 +117,7 @@ body {
   border: 1px solid var(--hairline);
   outline: 1px solid var(--hairline);
   outline-offset: 3px;
-  background: color-mix(in srgb, var(--ink) 72%, transparent);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--ink) 88%, transparent);
 }
 .hk-frame::before,
 .hk-frame::after {
